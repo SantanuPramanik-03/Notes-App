@@ -1,0 +1,257 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Notes by Santanu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font Awesome for icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="light-theme">
+  <div class="app-shell">
+    <!-- Dimmed overlay for drawer -->
+    <div id="drawerOverlay" class="drawer-overlay"></div>
+
+    <!-- Settings Drawer -->
+    <aside id="settingsDrawer" class="settings-drawer">
+      <div class="drawer-header">
+        <h2>Settings</h2>
+        <button class="icon-btn flat" id="drawerCloseBtn" aria-label="Close drawer">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Appearance</h3>
+        <div class="drawer-row">
+          <div>
+            <div>Dark mode</div>
+            <div class="helper-text">Comfortable for low-light use.</div>
+          </div>
+          <div id="themeSwitch" class="switch">
+            <div class="switch-knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Security</h3>
+        <div class="drawer-row">
+          <div>
+            <div>Lock PIN</div>
+            <div class="helper-text">Protect locked notes with a 4-digit code.</div>
+          </div>
+          <i class="fas fa-shield-halved" style="color: #f97316;"></i>
+        </div>
+        <div class="pin-input-row">
+          <input
+            type="password"
+            id="pinInput"
+            maxlength="4"
+            inputmode="numeric"
+            placeholder="••••"
+          />
+          <button id="setPinBtn" class="btn-soft primary">
+            <i class="fas fa-check"></i><span>Set / Update</span>
+          </button>
+        </div>
+        <button id="clearPinBtn" class="btn-soft destructive">
+          <i class="fas fa-ban"></i><span>Clear PIN</span>
+        </button>
+        <div class="helper-text">
+          Note: the PIN is stored only in this browser using local storage.
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>About</h3>
+        <div class="about-text">
+          Minimal offline notes app with local storage, PIN-protected locked
+          notes, color-coded cards, and theme support.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Top App Bar -->
+    <header class="app-bar">
+      <div class="app-bar-left">
+        <button id="menuBtn" class="icon-btn icon-btn-lg" aria-label="Open settings">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="app-bar-title">
+          <span>Santanu</span>
+          <h1>Smart Notes</h1>
+        </div>
+      </div>
+      <div class="app-bar-right">
+        <button
+          id="viewToggleBtn"
+          class="icon-btn"
+          aria-label="Toggle card or list view"
+        >
+          <i class="fas fa-grip-horizontal" id="viewToggleIcon"></i>
+        </button>
+        <button id="searchFocusBtn" class="icon-btn" aria-label="Search notes">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <div class="search-inner">
+        <div class="search-input-wrap">
+          <i class="fas fa-magnifying-glass"></i>
+          <input id="searchInput" type="text" placeholder="Search notes…" />
+          <button
+            id="clearSearchBtn"
+            class="icon-btn flat"
+            aria-label="Clear search"
+          >
+            <i class="fas fa-circle-xmark"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Home Screen -->
+      <section id="homeScreen" class="screen active">
+        <div class="content-wrap">
+          <div class="list-label-row">
+            <span id="notesCountLabel">Notes</span>
+            <div class="chip">
+              <i class="fas fa-wand-magic-sparkles"></i>
+              <span>Tap + to add</span>
+            </div>
+          </div>
+
+          <div id="notesContainer" class="notes-container list-view"></div>
+
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">
+              <i class="fas fa-pen-to-square"></i>
+            </div>
+            <h2>No notes yet</h2>
+            <p>Create your first note with the + button below.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editor Screen -->
+      <section id="editorScreen" class="screen">
+        <div class="content-wrap">
+          <div class="editor-header">
+            <div class="editor-header-left">
+              <button
+                id="backFromEditorBtn"
+                class="icon-btn icon-btn-lg"
+                aria-label="Save and go back"
+              >
+                <i class="fas fa-arrow-left"></i>
+              </button>
+              <div class="editor-meta-pill" id="lockStatusPill">
+                <i class="fas fa-lock-open"></i>
+                <span>Unlocked</span>
+              </div>
+            </div>
+            <div class="editor-header-right">
+              <button
+                id="lockToggleEditorBtn"
+                class="icon-btn"
+                aria-label="Lock or unlock note"
+              >
+                <i class="fas fa-lock-open"></i>
+              </button>
+              <button
+                id="exportNoteBtn"
+                class="icon-btn"
+                aria-label="Export note as text file"
+              >
+                <i class="fas fa-download"></i>
+              </button>
+              <button
+                id="deleteNoteBtn"
+                class="icon-btn"
+                aria-label="Delete note"
+              >
+                <i class="fas fa-trash"></i>
+              </button>
+              <button
+                id="colorPickerBtn"
+                class="icon-btn"
+                aria-label="Change note color"
+              >
+                <i class="fas fa-palette"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-card">
+            <div id="editorColorStrip" class="editor-color-strip"></div>
+            <input
+              id="noteTitleInput"
+              class="editor-title-input"
+              type="text"
+              placeholder="Note title"
+            />
+
+            <div class="format-toolbar">
+              <button
+                class="format-btn"
+                data-command="bold"
+                type="button"
+                aria-label="Bold"
+              >
+                <i class="fas fa-bold"></i>
+              </button>
+              <button
+                class="format-btn"
+                data-command="italic"
+                type="button"
+                aria-label="Italic"
+              >
+                <i class="fas fa-italic"></i>
+              </button>
+            </div>
+
+            <div class="editor-content-wrapper">
+              <div id="noteContent" contenteditable="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Color Palette Popover -->
+    <div id="colorPalettePopover" class="color-palette-popover">
+      <span class="color-popover-label">Color</span>
+      <div id="colorSwatches" class="color-swatches"></div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button id="fabBtn" class="fab" aria-label="Create new note">
+      <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+      <i class="fas fa-circle-info"></i>
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
